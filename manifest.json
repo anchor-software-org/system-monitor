@@ -1,7 +1,7 @@
 {
   "id": "system-monitor",
   "name": "System Monitor",
-  "version": "0.1.1",
+  "version": 1,
   "description": "See your PC's CPU, memory, disk and uptime from your phone.",
   "authors": ["Anchor"],
   "license": "GPL-3.0-only",

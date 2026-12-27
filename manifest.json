@@ -1,0 +1,12 @@
+{
+  "id": "system-monitor",
+  "name": "System Monitor",
+  "version": "0.1.0",
+  "description": "See your PC's CPU, memory, disk and uptime from your phone.",
+  "authors": ["Anchor"],
+  "license": "GPL-3.0-only",
+  "repository": "https://github.com/anchor-software-org/system-monitor",
+  "icon": "monitor",
+  "exec": ["python3", "-u", "main.py"],
+  "requires": ["python3"]
+}

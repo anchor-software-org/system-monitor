@@ -7,10 +7,7 @@ It only needs Python 3. It reads local system information and doesn't use the ne
 
 ## Install
 
-```bash
-git clone https://github.com/anchor-software-org/extensions.git
-cd extensions
-./ext install system-monitor
-```
+In Anchor Desktop, open **Extensions**, then **Browse**. Turn on community extensions, then click
+**Install** and **Enable** next to System Monitor.
 
-Then open **Extensions** in Anchor and click **Enable**.
+To run it from source, clone this repository and choose the folder with **Install from folder**.

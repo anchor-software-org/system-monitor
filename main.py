@@ -4,9 +4,9 @@ import json
 import os
 import select
 import shutil
-import sys
+import time
 
-INTERVALS = {"1": "Every second", "2": "Every 2 seconds", "5": "Every 5 seconds"}
+INTERVALS = {"0.5": "Twice a second", "1": "Every second", "2": "Every 2 seconds", "5": "Every 5 seconds"}
 
 
 def cpu_times():
@@ -65,23 +65,33 @@ def render(cpu, interval):
 
 
 def main():
-    interval = "2"
+    interval = "0.5"
     before = cpu_times()
-    render(0.0, interval)
+    time.sleep(0.2)  # CPU use is a change over time, so the first reading needs a moment
+    after = cpu_times()
+    cpu = cpu_usage(before, after)
+    render(cpu, interval)
+    due = time.monotonic() + float(interval)
+    pending = b""
     while True:
-        # Wait for the next refresh, or react right away to a message from Anchor.
-        ready, _, _ = select.select([sys.stdin], [], [], float(interval))
+        ready, _, _ = select.select([0], [], [], max(due - time.monotonic(), 0))
         if ready:
-            line = sys.stdin.readline()
-            if not line:
+            data = os.read(0, 65536)
+            if not data:
                 return
-            message = json.loads(line)
-            if message.get("action_id") != "interval" or message.get("select") not in INTERVALS:
-                continue
-            interval = message["select"]
-        after = cpu_times()
-        render(cpu_usage(before, after), interval)
-        before = after
+            *lines, pending = (pending + data).split(b"\n")
+            for line in filter(None, lines):
+                message = json.loads(line)
+                if message.get("action_id") == "interval" and message.get("select") in INTERVALS:
+                    interval = message["select"]
+                    due = min(due, time.monotonic() + float(interval))
+                    # Keep the last reading: measuring early would cover too short a time.
+                    render(cpu, interval)
+        if time.monotonic() >= due:
+            before, after = after, cpu_times()
+            cpu = cpu_usage(before, after)
+            render(cpu, interval)
+            due = time.monotonic() + float(interval)
 
 
 if __name__ == "__main__":
